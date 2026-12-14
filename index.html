@@ -1,0 +1,1291 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Milk & Water" />
+  <title>Daily Milk & Water Tracker</title>
+
+  <!-- Dynamic Manifest & Icons injected via JS below -->
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overscroll-behavior-y: contain;
+    }
+    /* Custom scrollbar hiding for clean mobile look */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth button press feedback */
+    .btn-press:active {
+      transform: scale(0.95);
+    }
+    /* Safe area bottom padding for modern phones */
+    .pb-safe {
+      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    }
+    .nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col max-w-md mx-auto bg-slate-50 shadow-xl border-x border-slate-200/70">
+
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-sky-600 to-cyan-600 text-white px-4 py-3.5 shadow-md">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-inner">
+          <!-- Milk & Water Droplet Icon -->
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight tracking-tight">Milk & Water Tracker</h1>
+          <p id="header-subtitle" class="text-[11px] text-sky-100 font-medium">Daily Essentials Ledger</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Auto-save indicator pill -->
+        <span id="save-badge" class="opacity-0 transition-opacity duration-300 text-[11px] font-semibold bg-emerald-500/90 text-white px-2.5 py-1 rounded-full flex items-center gap-1">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          Saved
+        </span>
+
+        <!-- Install PWA Button -->
+        <button id="open-install-btn" onclick="openInstallModal()" class="btn-press bg-white text-sky-700 hover:bg-sky-50 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Install App</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 px-4 pt-4 pb-safe overflow-y-auto">
+
+    <!-- ==================== TAB 1: DAILY ENTRY ==================== -->
+    <section id="tab-daily" class="space-y-4">
+
+      <!-- Date Navigation Bar -->
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex items-center justify-between">
+        <button onclick="changeDate(-1)" aria-label="Previous Day" class="btn-press w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+
+        <div class="flex flex-col items-center">
+          <div class="relative flex items-center gap-1.5">
+            <span id="display-date-label" class="text-base font-bold text-slate-800">Today</span>
+            <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <input type="date" id="date-picker" onchange="onDatePick(this.value)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span id="display-full-date" class="text-xs text-slate-500 font-medium">14 Dec 2026</span>
+            <button id="jump-today-btn" onclick="jumpToToday()" class="hidden text-[11px] font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full hover:bg-sky-100">
+              Jump to Today
+            </button>
+          </div>
+        </div>
+
+        <button onclick="changeDate(1)" aria-label="Next Day" class="btn-press w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- Milk Packets Card (1/2 Litre) -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">🥛</span>
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Milk Packets (½ Litre)</h2>
+              <p class="text-[11px] text-slate-500">Tap + or - for 500ml packets</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-slate-400 block">Today's Milk</span>
+            <span id="daily-milk-subtotal" class="text-sm font-extrabold text-sky-700">₹0</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Milk Color List -->
+        <div id="daily-milk-list" class="space-y-2.5">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- 20L Water Bottle Card (Bisleri) -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold text-sm">💧</span>
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Water Bottle (20 Litre)</h2>
+              <p class="text-[11px] text-slate-500">Bisleri / Drinking Water Can</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-slate-400 block">Today's Water</span>
+            <span id="daily-water-subtotal" class="text-sm font-extrabold text-cyan-700">₹0</span>
+          </div>
+        </div>
+
+        <!-- Water Counter Row -->
+        <div class="flex items-center justify-between p-3 rounded-xl bg-cyan-50/70 border border-cyan-200/70">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-cyan-500 inline-block shadow-sm"></span>
+              <span class="font-bold text-slate-800 text-sm">20L Bisleri Can</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5 pl-5">Rate: <span id="daily-water-rate" class="font-semibold text-slate-700">₹90</span> / bottle</p>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button onclick="updateWaterCount(-1)" aria-label="Decrease Water Bottle" class="btn-press w-11 h-11 rounded-xl bg-white border border-slate-200 shadow-sm text-slate-700 font-bold text-xl flex items-center justify-center hover:bg-slate-50">
+              −
+            </button>
+            <span id="daily-water-count" class="w-8 text-center font-extrabold text-lg text-slate-900">0</span>
+            <button onclick="updateWaterCount(1)" aria-label="Increase Water Bottle" class="btn-press w-11 h-11 rounded-xl bg-cyan-600 text-white shadow-sm font-bold text-xl flex items-center justify-center hover:bg-cyan-700">
+              +
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty Can Returned Toggle -->
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-600">Empty 20L cans returned today:</span>
+          <div class="flex items-center gap-2">
+            <button onclick="updateEmptyCanCount(-1)" class="btn-press w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center">−</button>
+            <span id="daily-empty-cans" class="w-5 text-center text-xs font-bold text-slate-800">0</span>
+            <button onclick="updateEmptyCanCount(1)" class="btn-press w-7 h-7 rounded-lg bg-slate-200 text-slate-800 font-bold text-sm flex items-center justify-center">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Total Banner -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Total Expense for Selected Day</p>
+          <p id="daily-summary-text" class="text-xs text-slate-300 mt-0.5">0 Milk pkts • 0 Water cans</p>
+        </div>
+        <div class="text-right">
+          <span id="daily-grand-total" class="text-2xl font-extrabold text-emerald-400">₹0</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: MONTHLY BILL & HISTORY ==================== -->
+    <section id="tab-bill" class="hidden space-y-4">
+
+      <!-- Month Selector -->
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex items-center justify-between">
+        <button onclick="changeMonth(-1)" aria-label="Previous Month" class="btn-press w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="text-center">
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Monthly Statement</span>
+          <h2 id="bill-month-label" class="text-base font-extrabold text-slate-800">December 2026</h2>
+        </div>
+        <button onclick="changeMonth(1)" aria-label="Next Month" class="btn-press w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- Vendor 1: Milk Monthly Bill Card -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-base">🥛</span>
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">Milk Vendor Bill</h3>
+              <p id="bill-milk-total-litres" class="text-xs text-slate-500">0 packets (0.0 Litres)</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-slate-400 block">Milk Total</span>
+            <span id="bill-milk-total-amount" class="text-xl font-extrabold text-sky-700">₹0</span>
+          </div>
+        </div>
+
+        <!-- Color-wise Milk Breakdown -->
+        <div id="bill-milk-breakdown" class="py-3 space-y-2 text-sm">
+          <!-- Populated via JS -->
+        </div>
+
+        <button onclick="copyVendorBill('milk')" class="btn-press w-full mt-1 py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold text-xs flex items-center justify-center gap-1.5 border border-sky-200/70 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          Copy Milk Bill for WhatsApp / SMS
+        </button>
+      </div>
+
+      <!-- Vendor 2: Water Monthly Bill Card -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center text-base">💧</span>
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">Water Vendor Bill</h3>
+              <p id="bill-water-total-litres" class="text-xs text-slate-500">0 cans (0 Litres)</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-slate-400 block">Water Total</span>
+            <span id="bill-water-total-amount" class="text-xl font-extrabold text-cyan-700">₹0</span>
+          </div>
+        </div>
+
+        <div class="py-3 space-y-1.5 text-sm">
+          <div class="flex items-center justify-between text-slate-700">
+            <span>20L Bisleri Bottles (<span id="bill-water-count">0</span> × <span id="bill-water-rate">₹90</span>)</span>
+            <span id="bill-water-sub" class="font-bold text-slate-900">₹0</span>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>Empty Cans Returned this month</span>
+            <span id="bill-empty-cans-count" class="font-semibold text-slate-700">0 cans</span>
+          </div>
+        </div>
+
+        <button onclick="copyVendorBill('water')" class="btn-press w-full mt-1 py-2.5 px-3 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-700 font-semibold text-xs flex items-center justify-center gap-1.5 border border-cyan-200/70 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          Copy Water Bill for WhatsApp / SMS
+        </button>
+      </div>
+
+      <!-- Combined Monthly Grand Total -->
+      <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-md">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs text-slate-400 font-medium">Combined Monthly Total</span>
+            <p class="text-[11px] text-slate-300 mt-0.5">Milk + 20L Water Bottles</p>
+          </div>
+          <span id="bill-combined-total" class="text-2xl font-extrabold text-emerald-400">₹0</span>
+        </div>
+        <button onclick="copyVendorBill('all')" class="btn-press w-full mt-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+          Share Complete Monthly Summary
+        </button>
+      </div>
+
+      <!-- Day-by-Day Log List -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-800">Daily Delivery Log</h3>
+          <span class="text-[11px] text-slate-400">Tap a date to edit</span>
+        </div>
+        <div id="monthly-daily-logs" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 3: PRICES & SETTINGS ==================== -->
+    <section id="tab-settings" class="hidden space-y-4">
+
+      <!-- Milk Packet Prices Configuration -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-base font-bold text-slate-800">🥛 Milk Packet Prices (½ L)</h2>
+        </div>
+        <p class="text-xs text-slate-500 mb-3">Set price per 500ml packet for each color variant.</p>
+
+        <div id="settings-milk-list" class="space-y-2.5">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Add Custom Milk Variant Form -->
+        <div class="mt-4 pt-3 border-t border-slate-100">
+          <p class="text-xs font-bold text-slate-700 mb-2">+ Add Another Milk Color / Brand</p>
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-2">
+              <input type="color" id="new-milk-color" value="#a855f7" title="Choose Packet Color" class="w-full h-10 rounded-xl border border-slate-200 cursor-pointer p-1 bg-white" />
+            </div>
+            <div class="col-span-6">
+              <input type="text" id="new-milk-name" placeholder="e.g. Purple (Double Toned)" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-sky-500" />
+            </div>
+            <div class="col-span-4">
+              <div class="relative">
+                <span class="absolute left-2.5 top-2.5 text-xs font-bold text-slate-400">₹</span>
+                <input type="number" id="new-milk-price" placeholder="Price" min="1" step="0.5" class="w-full h-10 pl-6 pr-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-sky-500" />
+              </div>
+            </div>
+          </div>
+          <button onclick="addCustomMilkType()" class="btn-press w-full mt-2.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm transition">
+            Add Milk Packet Variant
+          </button>
+        </div>
+      </div>
+
+      <!-- 20L Water Bottle Price Configuration -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <h2 class="text-base font-bold text-slate-800 mb-1">💧 Water Bottle Price (20L)</h2>
+        <p class="text-xs text-slate-500 mb-3">Set rate per 20 litre Bisleri / water can.</p>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center gap-2.5">
+            <span class="w-4 h-4 rounded-full bg-cyan-500 inline-block"></span>
+            <span class="text-sm font-bold text-slate-800">20L Bisleri Bottle</span>
+          </div>
+          <div class="relative w-28">
+            <span class="absolute left-3 top-2.5 text-sm font-bold text-slate-500">₹</span>
+            <input type="number" id="settings-water-price" min="0" step="1" onchange="updateWaterPrice(this.value)" class="w-full pl-7 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-right font-extrabold text-sm text-slate-900 focus:outline-none focus:border-cyan-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Android PWA Installation Guide Card -->
+      <div class="bg-gradient-to-br from-sky-50 to-cyan-50 rounded-2xl p-4 border border-sky-200">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h3 class="text-sm font-bold text-slate-900">Install on Android Home Screen</h3>
+            <p class="text-xs text-slate-600 mt-0.5">Use this tracker just like a native Android app with offline support.</p>
+            <button onclick="openInstallModal()" class="btn-press mt-2.5 px-3.5 py-2 rounded-xl bg-sky-600 text-white font-bold text-xs shadow-sm hover:bg-sky-700">
+              View Step-by-Step Install Guide
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backup & Restore Data -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <h2 class="text-sm font-bold text-slate-800">Backup & Data Management</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="exportBackup()" class="btn-press py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Export Backup
+          </button>
+          <label class="btn-press py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            Restore Backup
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+
+        <button onclick="confirmResetAll()" class="btn-press w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition">
+          Reset All Data
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-200 shadow-lg z-30 nav-safe">
+    <div class="grid grid-cols-3 h-16">
+      <button onclick="switchTab('daily')" id="nav-daily" class="flex flex-col items-center justify-center gap-1 text-sky-600 font-bold transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+        </svg>
+        <span class="text-[11px]">Daily Entry</span>
+      </button>
+
+      <button onclick="switchTab('bill')" id="nav-bill" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 font-medium transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[11px]">Monthly Bill</span>
+      </button>
+
+      <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 font-medium transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-[11px]">Prices</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== INSTALL PWA MODAL ==================== -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-sky-600 text-white flex items-center justify-center font-bold shadow">
+            📲
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Install App on Android</h3>
+            <p class="text-xs text-slate-500">Add to Home Screen for 1-tap access</p>
+          </div>
+        </div>
+        <button onclick="closeInstallModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- Native 1-Tap Prompt Button (Shown automatically if browser fires beforeinstallprompt) -->
+      <div id="native-install-box" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+        <p class="text-xs font-semibold text-emerald-900 mb-2">Your browser supports direct installation!</p>
+        <button id="native-install-trigger" onclick="triggerNativeInstall()" class="btn-press w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">
+          Install App Now
+        </button>
+      </div>
+
+      <!-- Manual Chrome Android Steps -->
+      <div class="space-y-3 text-xs text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+        <p class="font-bold text-slate-900 text-sm">How to Install via Chrome on Android:</p>
+        <ol class="space-y-2.5 list-decimal list-inside">
+          <li class="leading-relaxed">
+            Open this app URL in <strong>Google Chrome</strong> on your Android phone (note: if viewing inside an in-app preview, host the HTML file on GitHub Pages, Netlify, or Vercel over <strong>HTTPS</strong>).
+          </li>
+          <li class="leading-relaxed">
+            Tap the <strong>Three Dots menu (⋮)</strong> at the top-right corner of Chrome.
+          </li>
+          <li class="leading-relaxed">
+            Tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.
+          </li>
+          <li class="leading-relaxed">
+            Confirm by tapping <strong>"Install"</strong>. The <strong>Milk & Water</strong> icon will appear on your Android home screen and open full-screen without browser bars!
+          </li>
+        </ol>
+      </div>
+
+      <button onclick="closeInstallModal()" class="btn-press w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-xs">
+        Got It
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRMATION / TOAST MODAL ==================== -->
+  <div id="toast-banner" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg">
+    Copied to clipboard!
+  </div>
+
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-xl space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirm-message" class="text-xs text-slate-600 leading-relaxed">Are you sure?</p>
+      <div class="flex gap-2.5 justify-end">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs">Cancel</button>
+        <button id="confirm-yes-btn" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs">Yes, Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. DYNAMIC PWA MANIFEST, APP ICONS & SERVICE WORKER REGISTRATION
+     *************************************************************************/
+    (function initPWA() {
+      // Generate crisp 192x192 & 512x512 PNG icons via HTML5 Canvas for Android Home Screen
+      function createAppIcon(size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Rounded gradient background
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#0284c7');
+        grad.addColorStop(1, '#0891b2');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        // Draw stylized Milk Bottle + Water Droplet badge
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.52, size * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw Water/Milk Drop inside circle
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.5, size * 0.28);
+        ctx.bezierCurveTo(size * 0.68, size * 0.52, size * 0.65, size * 0.70, size * 0.5, size * 0.70);
+        ctx.bezierCurveTo(size * 0.35, size * 0.70, size * 0.32, size * 0.52, size * 0.5, size * 0.28);
+        ctx.fill();
+
+        return canvas.toDataURL('image/png');
+      }
+
+      const icon192 = createAppIcon(192);
+      const icon512 = createAppIcon(512);
+      document.getElementById('apple-touch-icon').href = icon192;
+
+      const manifestObj = {
+        name: 'Daily Milk & Water Tracker',
+        short_name: 'Milk & Water',
+        description: 'Track daily 1/2L milk packets and 20L Bisleri water bottles and calculate monthly bills.',
+        start_url: window.location.href,
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#f8fafc',
+        theme_color: '#0284c7',
+        icons: [
+          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+
+      try {
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        document.getElementById('pwa-manifest').href = manifestURL;
+      } catch (e) {
+        console.warn('Manifest blob creation skipped:', e);
+      }
+
+      // Register lightweight inline Service Worker for Android PWA installability criteria
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'milk-water-pwa-v1';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            event.respondWith(
+              fetch(event.request).catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (err) {
+          // Graceful fallback in sandboxed iframes
+        }
+      }
+    })();
+
+    // Capture Android Chrome native install prompt
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('native-install-box').classList.remove('hidden');
+    });
+
+    function triggerNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(() => {
+        deferredInstallPrompt = null;
+        document.getElementById('native-install-box').classList.add('hidden');
+        closeInstallModal();
+      });
+    }
+
+    /*************************************************************************
+     * 2. STATE MANAGEMENT & LOCAL STORAGE PERSISTENCE
+     *************************************************************************/
+    const STORAGE_KEY = 'daily_milk_water_tracker_v1';
+
+    const DEFAULT_STATE = {
+      milkTypes: [
+        { id: 'blue', name: 'Blue (Toned)', color: '#2563eb', price: 27 },
+        { id: 'green', name: 'Green (Standardized)', color: '#16a34a', price: 30 },
+        { id: 'orange', name: 'Orange (Full Cream)', color: '#ea580c', price: 34 }
+      ],
+      waterPrice: 90,
+      // entries keyed by 'YYYY-MM-DD': { milk: { blue: 1, green: 0, ... }, water: 1, emptyCans: 1 }
+      entries: {}
+    };
+
+    let appState = loadState();
+    let selectedDate = getTodayStr();
+    let selectedMonth = selectedDate.slice(0, 7); // 'YYYY-MM'
+    let pendingConfirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          milkTypes: Array.isArray(parsed.milkTypes) && parsed.milkTypes.length ? parsed.milkTypes : DEFAULT_STATE.milkTypes,
+          waterPrice: typeof parsed.waterPrice === 'number' ? parsed.waterPrice : DEFAULT_STATE.waterPrice,
+          entries: parsed.entries || {}
+        };
+      } catch (err) {
+        console.error('Failed to load state:', err);
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        showSavedIndicator();
+      } catch (err) {
+        console.error('Failed to save state:', err);
+      }
+    }
+
+    let saveTimeout = null;
+    function showSavedIndicator() {
+      const badge = document.getElementById('save-badge');
+      badge.classList.remove('opacity-0');
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        badge.classList.add('opacity-0');
+      }, 1500);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-banner');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2200);
+    }
+
+    /*************************************************************************
+     * 3. DATE HELPERS
+     *************************************************************************/
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function getRelativeDateLabel(dateStr) {
+      const today = getTodayStr();
+      if (dateStr === today) return 'Today';
+
+      const [ty, tm, td] = today.split('-').map(Number);
+      const todayObj = new Date(ty, tm - 1, td);
+      const [sy, sm, sd] = dateStr.split('-').map(Number);
+      const selObj = new Date(sy, sm - 1, sd);
+
+      const diffDays = Math.round((selObj - todayObj) / (1000 * 60 * 60 * 24));
+      if (diffDays === -1) return 'Yesterday';
+      if (diffDays === 1) return 'Tomorrow';
+      return selObj.toLocaleDateString('en-IN', { weekday: 'long' });
+    }
+
+    function changeDate(offsetDays) {
+      const [y, m, d] = selectedDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + offsetDays);
+      const ny = dt.getFullYear();
+      const nm = String(dt.getMonth() + 1).padStart(2, '0');
+      const nd = String(dt.getDate()).padStart(2, '0');
+      selectedDate = `${ny}-${nm}-${nd}`;
+      selectedMonth = selectedDate.slice(0, 7);
+      renderDailyTab();
+    }
+
+    function onDatePick(val) {
+      if (!val) return;
+      selectedDate = val;
+      selectedMonth = selectedDate.slice(0, 7);
+      renderDailyTab();
+    }
+
+    function jumpToToday() {
+      selectedDate = getTodayStr();
+      selectedMonth = selectedDate.slice(0, 7);
+      renderDailyTab();
+    }
+
+    function getDayEntry(dateStr) {
+      if (!appState.entries[dateStr]) {
+        appState.entries[dateStr] = { milk: {}, water: 0, emptyCans: 0 };
+      }
+      return appState.entries[dateStr];
+    }
+
+    /*************************************************************************
+     * 4. TAB 1: DAILY ENTRY LOGIC & RENDERING
+     *************************************************************************/
+    function renderDailyTab() {
+      const todayStr = getTodayStr();
+      document.getElementById('date-picker').value = selectedDate;
+      document.getElementById('display-date-label').textContent = getRelativeDateLabel(selectedDate);
+      document.getElementById('display-full-date').textContent = formatDisplayDate(selectedDate);
+
+      const jumpBtn = document.getElementById('jump-today-btn');
+      if (selectedDate !== todayStr) {
+        jumpBtn.classList.remove('hidden');
+      } else {
+        jumpBtn.classList.add('hidden');
+      }
+
+      const entry = getDayEntry(selectedDate);
+      const milkListEl = document.getElementById('daily-milk-list');
+      milkListEl.innerHTML = '';
+
+      let milkSubtotal = 0;
+      let totalMilkPackets = 0;
+
+      appState.milkTypes.forEach((type) => {
+        const count = entry.milk[type.id] || 0;
+        const itemCost = count * type.price;
+        milkSubtotal += itemCost;
+        totalMilkPackets += count;
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 transition';
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-4 h-10 rounded-full shrink-0 shadow-xs" style="background-color: ${type.color};"></span>
+            <div>
+              <div class="font-bold text-slate-800 text-sm">${escapeHTML(type.name)}</div>
+              <div class="text-xs text-slate-500">₹${type.price} / pkt ${count > 0 ? `<span class="text-slate-700 font-semibold">• ₹${itemCost}</span>` : ''}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button onclick="updateMilkCount('${type.id}', -1)" aria-label="Decrease ${escapeHTML(type.name)}" class="btn-press w-11 h-11 rounded-xl bg-white border border-slate-200 shadow-sm text-slate-700 font-bold text-xl flex items-center justify-center hover:bg-slate-50">
+              −
+            </button>
+            <span class="w-8 text-center font-extrabold text-lg text-slate-900">${count}</span>
+            <button onclick="updateMilkCount('${type.id}', 1)" aria-label="Increase ${escapeHTML(type.name)}" class="btn-press w-11 h-11 rounded-xl text-white shadow-sm font-bold text-xl flex items-center justify-center" style="background-color: ${type.color};">
+              +
+            </button>
+          </div>
+        `;
+        milkListEl.appendChild(row);
+      });
+
+      // Water Section
+      const waterCount = entry.water || 0;
+      const emptyCans = entry.emptyCans || 0;
+      const waterSubtotal = waterCount * appState.waterPrice;
+
+      document.getElementById('daily-water-rate').textContent = `₹${appState.waterPrice}`;
+      document.getElementById('daily-water-count').textContent = waterCount;
+      document.getElementById('daily-empty-cans').textContent = emptyCans;
+
+      // Subtotals & Grand Total
+      document.getElementById('daily-milk-subtotal').textContent = `₹${milkSubtotal}`;
+      document.getElementById('daily-water-subtotal').textContent = `₹${waterSubtotal}`;
+      document.getElementById('daily-grand-total').textContent = `₹${milkSubtotal + waterSubtotal}`;
+      document.getElementById('daily-summary-text').textContent = `${totalMilkPackets} Milk pkt${totalMilkPackets === 1 ? '' : 's'} (${(totalMilkPackets * 0.5).toFixed(1)}L) • ${waterCount} Water can${waterCount === 1 ? '' : 's'}`;
+    }
+
+    function updateMilkCount(typeId, delta) {
+      const entry = getDayEntry(selectedDate);
+      const current = entry.milk[typeId] || 0;
+      const next = Math.max(0, current + delta);
+      entry.milk[typeId] = next;
+      cleanupEmptyEntry(selectedDate);
+      saveState();
+      renderDailyTab();
+    }
+
+    function updateWaterCount(delta) {
+      const entry = getDayEntry(selectedDate);
+      entry.water = Math.max(0, (entry.water || 0) + delta);
+      cleanupEmptyEntry(selectedDate);
+      saveState();
+      renderDailyTab();
+    }
+
+    function updateEmptyCanCount(delta) {
+      const entry = getDayEntry(selectedDate);
+      entry.emptyCans = Math.max(0, (entry.emptyCans || 0) + delta);
+      cleanupEmptyEntry(selectedDate);
+      saveState();
+      renderDailyTab();
+    }
+
+    function cleanupEmptyEntry(dateStr) {
+      const entry = appState.entries[dateStr];
+      if (!entry) return;
+      const hasMilk = Object.values(entry.milk || {}).some(v => v > 0);
+      if (!hasMilk && (!entry.water || entry.water === 0) && (!entry.emptyCans || entry.emptyCans === 0)) {
+        delete appState.entries[dateStr];
+      }
+    }
+
+    /*************************************************************************
+     * 5. TAB 2: MONTHLY BILL & HISTORY LOGIC
+     *************************************************************************/
+    function changeMonth(offsetMonths) {
+      const [y, m] = selectedMonth.split('-').map(Number);
+      const dt = new Date(y, m - 1 + offsetMonths, 1);
+      const ny = dt.getFullYear();
+      const nm = String(dt.getMonth() + 1).padStart(2, '0');
+      selectedMonth = `${ny}-${nm}`;
+      renderBillTab();
+    }
+
+    function formatMonthLabel(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const dt = new Date(y, m - 1, 1);
+      return dt.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    }
+
+    function calculateMonthlyData(ym) {
+      const milkCounts = {};
+      appState.milkTypes.forEach(t => { milkCounts[t.id] = 0; });
+
+      let totalWaterCans = 0;
+      let totalEmptyCans = 0;
+      const activeDays = [];
+
+      Object.keys(appState.entries).sort().forEach(dateStr => {
+        if (!dateStr.startsWith(ym)) return;
+        const entry = appState.entries[dateStr];
+        let dayMilkPkts = 0;
+        let dayMilkCost = 0;
+        const dayMilkBadges = [];
+
+        appState.milkTypes.forEach(t => {
+          const cnt = (entry.milk && entry.milk[t.id]) ? entry.milk[t.id] : 0;
+          if (cnt > 0) {
+            milkCounts[t.id] = (milkCounts[t.id] || 0) + cnt;
+            dayMilkPkts += cnt;
+            dayMilkCost += cnt * t.price;
+            dayMilkBadges.push({ name: t.name, color: t.color, count: cnt });
+          }
+        });
+
+        const wCnt = entry.water || 0;
+        const eCnt = entry.emptyCans || 0;
+        totalWaterCans += wCnt;
+        totalEmptyCans += eCnt;
+
+        if (dayMilkPkts > 0 || wCnt > 0 || eCnt > 0) {
+          activeDays.push({
+            dateStr,
+            dayMilkPkts,
+            dayMilkBadges,
+            waterCans: wCnt,
+            emptyCans: eCnt,
+            dayTotal: dayMilkCost + (wCnt * appState.waterPrice)
+          });
+        }
+      });
+
+      let totalMilkPackets = 0;
+      let totalMilkCost = 0;
+      const milkBreakdown = appState.milkTypes.map(t => {
+        const count = milkCounts[t.id] || 0;
+        const cost = count * t.price;
+        totalMilkPackets += count;
+        totalMilkCost += cost;
+        return { ...t, count, cost };
+      });
+
+      const totalWaterCost = totalWaterCans * appState.waterPrice;
+
+      return {
+        milkBreakdown,
+        totalMilkPackets,
+        totalMilkCost,
+        totalWaterCans,
+        totalEmptyCans,
+        totalWaterCost,
+        combinedTotal: totalMilkCost + totalWaterCost,
+        activeDays
+      };
+    }
+
+    function renderBillTab() {
+      document.getElementById('bill-month-label').textContent = formatMonthLabel(selectedMonth);
+      const data = calculateMonthlyData(selectedMonth);
+
+      // Milk Bill Summary
+      const totalLitres = (data.totalMilkPackets * 0.5).toFixed(1);
+      document.getElementById('bill-milk-total-litres').textContent = `${data.totalMilkPackets} packet${data.totalMilkPackets === 1 ? '' : 's'} (${totalLitres} Litres)`;
+      document.getElementById('bill-milk-total-amount').textContent = `₹${data.totalMilkCost}`;
+
+      const breakdownEl = document.getElementById('bill-milk-breakdown');
+      breakdownEl.innerHTML = '';
+
+      data.milkBreakdown.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between text-slate-700';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${item.color};"></span>
+            <span>${escapeHTML(item.name)} <span class="text-xs text-slate-400">(${item.count} × ₹${item.price})</span></span>
+          </div>
+          <span class="font-bold text-slate-900">₹${item.cost}</span>
+        `;
+        breakdownEl.appendChild(row);
+      });
+
+      // Water Bill Summary
+      const waterLitres = data.totalWaterCans * 20;
+      document.getElementById('bill-water-total-litres').textContent = `${data.totalWaterCans} bottle${data.totalWaterCans === 1 ? '' : 's'} (${waterLitres} Litres)`;
+      document.getElementById('bill-water-total-amount').textContent = `₹${data.totalWaterCost}`;
+      document.getElementById('bill-water-count').textContent = data.totalWaterCans;
+      document.getElementById('bill-water-rate').textContent = `₹${appState.waterPrice}`;
+      document.getElementById('bill-water-sub').textContent = `₹${data.totalWaterCost}`;
+      document.getElementById('bill-empty-cans-count').textContent = `${data.totalEmptyCans} can${data.totalEmptyCans === 1 ? '' : 's'}`;
+
+      // Combined Total
+      document.getElementById('bill-combined-total').textContent = `₹${data.combinedTotal}`;
+
+      // Daily Delivery Log List
+      const logsEl = document.getElementById('monthly-daily-logs');
+      logsEl.innerHTML = '';
+
+      if (data.activeDays.length === 0) {
+        logsEl.innerHTML = `
+          <div class="py-8 text-center text-slate-400 text-xs">
+            No deliveries recorded for ${formatMonthLabel(selectedMonth)}.
+          </div>
+        `;
+        return;
+      }
+
+      // Show most recent dates first
+      [...data.activeDays].reverse().forEach(day => {
+        const item = document.createElement('button');
+        item.onclick = () => {
+          selectedDate = day.dateStr;
+          switchTab('daily');
+        };
+        item.className = 'w-full py-3 flex items-center justify-between text-left hover:bg-slate-50 transition px-1 rounded-lg';
+
+        const badgesHtml = day.dayMilkBadges.map(b =>
+          `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+            <span class="w-2 h-2 rounded-full" style="background-color:${b.color}"></span>
+            ${b.count}
+          </span>`
+        ).join(' ');
+
+        const waterHtml = day.waterCans > 0
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-800">💧 ${day.waterCans}</span>`
+          : '';
+
+        item.innerHTML = `
+          <div>
+            <div class="text-xs font-bold text-slate-800">${formatDisplayDate(day.dateStr)}</div>
+            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+              ${badgesHtml}
+              ${waterHtml}
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-extrabold text-slate-900">₹${day.dayTotal}</span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+        `;
+        logsEl.appendChild(item);
+      });
+    }
+
+    function copyVendorBill(mode) {
+      const monthName = formatMonthLabel(selectedMonth);
+      const data = calculateMonthlyData(selectedMonth);
+      let text = '';
+
+      if (mode === 'milk') {
+        const lines = data.milkBreakdown
+          .filter(m => m.count > 0)
+          .map(m => `• ${m.name}: ${m.count} pkts × ₹${m.price} = ₹${m.cost}`);
+        text = `*Milk Bill - ${monthName}*\n` +
+               (lines.length ? lines.join('\n') : '• No milk packets delivered') +
+               `\nTotal Packets: ${data.totalMilkPackets} (${(data.totalMilkPackets * 0.5).toFixed(1)}L)\n` +
+               `*Total Milk Amount: ₹${data.totalMilkCost}*`;
+      } else if (mode === 'water') {
+        text = `*20L Water Bottle Bill - ${monthName}*\n` +
+               `• Delivered: ${data.totalWaterCans} cans × ₹${appState.waterPrice} = ₹${data.totalWaterCost}\n` +
+               `• Empty Cans Returned: ${data.totalEmptyCans}\n` +
+               `*Total Water Amount: ₹${data.totalWaterCost}*`;
+      } else {
+        const milkLines = data.milkBreakdown
+          .filter(m => m.count > 0)
+          .map(m => `  - ${m.name}: ${m.count} pkts = ₹${m.cost}`);
+        text = `*Monthly Essentials Summary - ${monthName}*\n\n` +
+               `🥛 *Milk (${data.totalMilkPackets} pkts): ₹${data.totalMilkCost}*\n` +
+               (milkLines.length ? milkLines.join('\n') + '\n' : '') +
+               `\n💧 *20L Water (${data.totalWaterCans} cans): ₹${data.totalWaterCost}*\n` +
+               `\n*Grand Total: ₹${data.combinedTotal}*`;
+      }
+
+      copyTextToClipboard(text);
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Bill summary copied! Ready to paste.');
+      } catch (err) {
+        showToast('Unable to copy text.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    /*************************************************************************
+     * 6. TAB 3: SETTINGS & PRICES LOGIC
+     *************************************************************************/
+    function renderSettingsTab() {
+      const listEl = document.getElementById('settings-milk-list');
+      listEl.innerHTML = '';
+
+      appState.milkTypes.forEach((type, idx) => {
+        const canDelete = appState.milkTypes.length > 1;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80 gap-2';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background-color: ${type.color};"></span>
+            <span class="text-xs font-bold text-slate-800 truncate">${escapeHTML(type.name)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="relative w-24">
+              <span class="absolute left-2.5 top-2 text-xs font-bold text-slate-500">₹</span>
+              <input type="number" value="${type.price}" min="0" step="0.5" onchange="updateMilkPrice('${type.id}', this.value)" class="w-full pl-6 pr-2 py-1.5 rounded-lg border border-slate-300 bg-white text-right font-extrabold text-xs text-slate-900 focus:outline-none focus:border-sky-500" />
+            </div>
+            ${canDelete ? `
+              <button onclick="deleteMilkType('${type.id}')" title="Remove variant" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold">
+                ✕
+              </button>
+            ` : ''}
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      document.getElementById('settings-water-price').value = appState.waterPrice;
+    }
+
+    function updateMilkPrice(typeId, newVal) {
+      const parsed = parseFloat(newVal);
+      if (isNaN(parsed) || parsed < 0) return;
+      const target = appState.milkTypes.find(t => t.id === typeId);
+      if (target) {
+        target.price = parsed;
+        saveState();
+        showToast(`${target.name} price updated to ₹${parsed}`);
+      }
+    }
+
+    function addCustomMilkType() {
+      const nameInput = document.getElementById('new-milk-name');
+      const priceInput = document.getElementById('new-milk-price');
+      const colorInput = document.getElementById('new-milk-color');
+
+      const name = nameInput.value.trim();
+      const price = parseFloat(priceInput.value);
+      const color = colorInput.value || '#6366f1';
+
+      if (!name) {
+        showToast('Please enter a milk packet name/color.');
+        return;
+      }
+      if (isNaN(price) || price <= 0) {
+        showToast('Please enter a valid price in ₹.');
+        return;
+      }
+
+      const id = 'milk_' + Date.now();
+      appState.milkTypes.push({ id, name, color, price });
+      saveState();
+
+      nameInput.value = '';
+      priceInput.value = '';
+      renderSettingsTab();
+      showToast(`Added ${name} (₹${price})`);
+    }
+
+    function deleteMilkType(typeId) {
+      openConfirmModal(
+        'Remove Milk Variant?',
+        'This will remove this milk packet color from your active list. Existing history counts remain safe.',
+        () => {
+          appState.milkTypes = appState.milkTypes.filter(t => t.id !== typeId);
+          saveState();
+          renderSettingsTab();
+          showToast('Milk variant removed.');
+        }
+      );
+    }
+
+    function updateWaterPrice(newVal) {
+      const parsed = parseFloat(newVal);
+      if (isNaN(parsed) || parsed < 0) return;
+      appState.waterPrice = parsed;
+      saveState();
+      showToast(`20L Water price updated to ₹${parsed}`);
+    }
+
+    /*************************************************************************
+     * 7. BACKUP, RESTORE & RESET
+     *************************************************************************/
+    function exportBackup() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `milk-water-backup-${getTodayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup file downloaded.');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.milkTypes) && typeof parsed.entries === 'object') {
+            appState = parsed;
+            saveState();
+            renderDailyTab();
+            renderSettingsTab();
+            showToast('Backup restored successfully!');
+          } else {
+            showToast('Invalid backup file format.');
+          }
+        } catch (err) {
+          showToast('Could not read backup file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetAll() {
+      openConfirmModal(
+        'Reset All Records?',
+        'This will permanently clear all daily logs and reset prices to default. Make sure you export a backup first if needed.',
+        () => {
+          appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          saveState();
+          renderDailyTab();
+          renderSettingsTab();
+          showToast('All data has been reset.');
+        }
+      );
+    }
+
+    /*************************************************************************
+     * 8. NAVIGATION & MODALS
+     *************************************************************************/
+    function switchTab(tabName) {
+      const tabs = ['daily', 'bill', 'settings'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+          nav.classList.remove('text-slate-400', 'font-medium');
+          nav.classList.add('text-sky-600', 'font-bold');
+        } else {
+          sec.classList.add('hidden');
+          nav.classList.add('text-slate-400', 'font-medium');
+          nav.classList.remove('text-sky-600', 'font-bold');
+        }
+      });
+
+      if (tabName === 'daily') renderDailyTab();
+      if (tabName === 'bill') renderBillTab();
+      if (tabName === 'settings') renderSettingsTab();
+    }
+
+    function openInstallModal() {
+      document.getElementById('install-modal').classList.remove('hidden');
+    }
+
+    function closeInstallModal() {
+      document.getElementById('install-modal').classList.add('hidden');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+      if (pendingConfirmCallback) pendingConfirmCallback();
+      closeConfirmModal();
+    });
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initial Render
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDailyTab();
+    });
+  </script>
+</body>
+</html>
+```
