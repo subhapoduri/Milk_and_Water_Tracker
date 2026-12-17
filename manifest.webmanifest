@@ -1,0 +1,19 @@
+{
+  "name": "Milk & Water Delivery Tracker",
+  "short_name": "MilkWater",
+  "description": "Track daily 1/2L milk packets and 20L water can deliveries with monthly billing.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

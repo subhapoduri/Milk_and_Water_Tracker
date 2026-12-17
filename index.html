@@ -3,904 +3,550 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0284c7" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>Daily Milk & Water Tracker</title>
+  <title>Milk & Water Tracker</title>
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --primary: #0284c7;
-      --primary-dark: #0369a1;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --water-clr: #0891b2;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      padding-bottom: 84px;
-      min-height: 100vh;
-    }
-
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff;
-      padding: 16px 16px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    header h1 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    header p {
-      font-size: 0.78rem;
-      opacity: 0.9;
-      margin-top: 2px;
-    }
-
-    #installBtn {
-      display: none;
-      background: #ffffff;
-      color: var(--primary-dark);
-      border: none;
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-    }
-
-    .container {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 14px;
-    }
-
-    .tab-panel {
-      display: none;
-      animation: fadeIn 0.18s ease-in-out;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
-      border: 1px solid var(--border);
-    }
-
-    .card-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: var(--text);
-    }
-
-    .date-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .date-row label {
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    input[type="date"], input[type="month"], input[type="number"], input[type="text"] {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.95rem;
-      color: var(--text);
-      background: #f8fafc;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: var(--primary);
-      background: #fff;
-    }
-
-    .item-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .item-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .item-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .color-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .item-name {
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-
-    .item-price-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .stepper {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 12px;
-    }
-
-    .stepper button {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      border: none;
-      background: #fff;
-      color: var(--text);
-      font-size: 1.2rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .stepper button:active {
-      transform: scale(0.94);
-    }
-
-    .stepper span {
-      min-width: 26px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 13px;
-      border-radius: 12px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
-    }
-
-    .btn-primary:active {
-      background: var(--primary-dark);
-      transform: scale(0.99);
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: var(--text);
-      border: none;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-danger {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      z-index: 50;
-      white-space: nowrap;
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .stat-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    .stat-label {
-      font-size: 0.76rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .stat-value {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin-top: 4px;
-      color: var(--text);
-    }
-
-    .grand-total-box {
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-      color: #fff;
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 10px;
-    }
-
-    .grand-total-box .label {
-      font-size: 0.9rem;
-      opacity: 0.92;
-      font-weight: 600;
-    }
-
-    .grand-total-box .amount {
-      font-size: 1.6rem;
-      font-weight: 800;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
-
-    th, td {
-      padding: 9px 6px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.76rem;
-      text-transform: uppercase;
-    }
-
-    td.num, th.num {
-      text-align: right;
-    }
-
-    .price-input-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .price-input-wrap input {
-      width: 85px;
-      text-align: right;
-      font-weight: 700;
-    }
-
-    .add-variant-form {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-
-    .add-variant-form input[type="text"] {
-      flex: 1;
-      min-width: 120px;
-    }
-
-    .add-variant-form input[type="number"] {
-      width: 85px;
-    }
-
-    .add-variant-form input[type="color"] {
-      width: 42px;
-      height: 40px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 2px;
-      background: #fff;
-      cursor: pointer;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
-      z-index: 30;
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
-    }
-
-    .nav-btn {
-      background: none;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      color: var(--muted);
-      font-size: 0.72rem;
-      font-weight: 600;
-      cursor: pointer;
-      flex: 1;
-    }
-
-    .nav-btn.active {
-      color: var(--primary);
-    }
-
-    .nav-btn svg {
-      width: 22px;
-      height: 22px;
-    }
+    body { -webkit-tap-highlight-color: transparent; }
   </style>
 </head>
-<body>
-
-  <header>
-    <div>
-      <h1>Milk & Water Tracker</h1>
-      <p>Daily 1/2L Packets & 20L Bottles</p>
+<body class="bg-slate-50 text-slate-900 min-h-screen pb-24">
+  <!-- Header -->
+  <header class="bg-blue-600 text-white sticky top-0 z-20 shadow-sm">
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold leading-tight">Milk & Water Tracker</h1>
+        <p id="header-month-label" class="text-xs text-blue-100"></p>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="prev-month-btn" type="button" class="p-2 rounded-lg hover:bg-blue-500 active:bg-blue-700" aria-label="Previous month">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button id="today-btn" type="button" class="px-2.5 py-1 text-xs font-medium bg-blue-500/80 rounded-lg hover:bg-blue-500">
+          Today
+        </button>
+        <button id="next-month-btn" type="button" class="p-2 rounded-lg hover:bg-blue-500 active:bg-blue-700" aria-label="Next month">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
     </div>
-    <button id="installBtn">📲 Install App</button>
   </header>
 
-  <div class="container">
-    <section id="tab-daily" class="tab-panel active">
-      <div class="card">
-        <div class="date-row">
-          <label for="entryDate">Delivery Date</label>
-          <input type="date" id="entryDate" />
+  <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+    <!-- Monthly Bill Summary Card -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+      <div class="flex items-end justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Estimated Monthly Bill</p>
+          <p id="total-bill" class="text-3xl font-extrabold text-slate-900 mt-0.5">₹0</p>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>🥛 1/2 Litre Milk Packets</span>
-          <span id="dailyMilkSubtotal" style="color: var(--primary); font-size: 0.88rem;">₹0</span>
-        </div>
-        <div id="milkCountersList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>💧 20L Bisleri Water Bottles</span>
-          <span id="dailyWaterSubtotal" style="color: var(--water-clr); font-size: 0.88rem;">₹0</span>
-        </div>
-        <div class="item-row">
-          <div class="item-info">
-            <span class="color-dot" style="background: var(--water-clr);"></span>
-            <div>
-              <div class="item-name">20 Litre Bottle</div>
-              <div class="item-price-sub" id="waterUnitRateLabel">₹0 / bottle</div>
-            </div>
-          </div>
-          <div class="stepper">
-            <button type="button" onclick="adjustWater(-1)">−</button>
-            <span id="waterCountDisplay">0</span>
-            <button type="button" onclick="adjustWater(1)">+</button>
-          </div>
-        </div>
-      </div>
-
-      <button class="btn-primary" onclick="saveDailyEntry()">Save Delivery Entry</button>
-    </section>
-
-    <section id="tab-bill" class="tab-panel">
-      <div class="card">
-        <div class="date-row">
-          <label for="billMonth">Select Month</label>
-          <input type="month" id="billMonth" onchange="renderMonthlyBill()" />
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">📊 Monthly Summary</div>
-        <div class="summary-grid">
-          <div class="stat-box">
-            <div class="stat-label">Total Milk Bill</div>
-            <div class="stat-value" id="billMilkTotal">₹0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Total Water Bill</div>
-            <div class="stat-value" id="billWaterTotal">₹0</div>
-          </div>
-        </div>
-        <div class="grand-total-box">
-          <div class="label">Grand Total Payable</div>
-          <div class="amount" id="billGrandTotal">₹0</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">🧾 Itemized Breakdown</div>
-        <table>
-          <thead>
-            <tr>
-              <th>Item</th>
-              <th class="num">Qty</th>
-              <th class="num">Rate</th>
-              <th class="num">Total</th>
-            </tr>
-          </thead>
-          <tbody id="billBreakdownBody"></tbody>
-        </table>
-      </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>📅 Daily Delivery Log</span>
-          <button class="btn-secondary" onclick="copyBillSummary()">Copy Bill</button>
-        </div>
-        <div style="overflow-x: auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Milk Pkts</th>
-                <th class="num">Water</th>
-                <th class="num">Day Cost</th>
-              </tr>
-            </thead>
-            <tbody id="dailyLogBody"></tbody>
-          </table>
+        <div class="text-right text-xs text-slate-500 space-y-0.5">
+          <p>Milk: <span id="milk-bill-subtotal" class="font-semibold text-slate-700">₹0</span> (<span id="milk-total-liters">0</span> L)</p>
+          <p>Water: <span id="water-bill-subtotal" class="font-semibold text-slate-700">₹0</span> (<span id="water-total-cans">0</span> cans)</p>
         </div>
       </div>
     </section>
 
-    <section id="tab-prices" class="tab-panel">
-      <div class="card">
-        <div class="card-title">🥛 Milk Packet Prices (1/2 Litre)</div>
-        <div id="milkPriceList"></div>
-        <div class="add-variant-form">
-          <input type="color" id="newMilkColor" value="#8b5cf6" title="Packet Color" />
-          <input type="text" id="newMilkName" placeholder="e.g. Purple / Gold" />
-          <input type="number" id="newMilkPrice" placeholder="₹ Price" min="0" step="0.5" />
-          <button class="btn-secondary" onclick="addMilkVariant()">+ Add</button>
-        </div>
+    <!-- Date Selector Card -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <button id="prev-day-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium active:bg-slate-200">
+          ← Prev
+        </button>
+        <input id="selected-date" type="date" class="flex-1 text-center font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <button id="next-day-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium active:bg-slate-200">
+          Next →
+        </button>
       </div>
 
-      <div class="card">
-        <div class="card-title">💧 20L Water Bottle Price</div>
-        <div class="item-row">
+      <!-- Milk Packets -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold text-slate-700">1/2L Milk Packets</h2>
+          <span id="day-milk-total" class="text-xs font-medium text-slate-500">₹0 today</span>
+        </div>
+        <div id="milk-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Water Cans -->
+      <div class="pt-3 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold text-slate-700">20L Water Cans</h2>
+          <span id="day-water-total" class="text-xs font-medium text-slate-500">₹0 today</span>
+        </div>
+        <div class="flex items-center justify-between bg-sky-50 border border-sky-100 rounded-xl p-3">
           <div>
-            <div class="item-name">20L Bisleri Bottle Rate</div>
-            <div class="item-price-sub">Price per jar/bottle</div>
+            <p class="font-semibold text-sm text-sky-900">20L Water Can</p>
+            <p class="text-xs text-sky-700">₹<span id="water-rate-label">40</span> per can</p>
           </div>
-          <div class="price-input-wrap">
-            <span>₹</span>
-            <input type="number" id="waterPriceInput" min="0" step="1" onchange="updateWaterPrice(this.value)" />
+          <div class="flex items-center gap-3">
+            <button id="water-dec-btn" type="button" class="w-9 h-9 rounded-full bg-white border border-sky-200 text-sky-800 font-bold text-lg shadow-sm active:scale-95">-</button>
+            <span id="water-count" class="w-6 text-center font-bold text-base text-slate-900">0</span>
+            <button id="water-inc-btn" type="button" class="w-9 h-9 rounded-full bg-sky-600 text-white font-bold text-lg shadow-sm active:scale-95">+</button>
           </div>
         </div>
       </div>
     </section>
-  </div>
 
-  <div id="toast" class="toast">Saved!</div>
+    <!-- Monthly Log -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+      <h2 class="text-sm font-semibold text-slate-700 mb-3">Monthly Delivery Log</h2>
+      <div id="monthly-log" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+    </section>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('daily', this)">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-      <span>Daily Entry</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('bill', this)">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-      <span>Monthly Bill</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('prices', this)">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-      <span>Prices</span>
-    </button>
-  </nav>
+    <!-- Settings & Variant Pricing -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-slate-700">Pricing & Variants</h2>
+        <button id="toggle-settings-btn" type="button" class="text-xs font-semibold text-blue-600 hover:underline">
+          Edit Prices
+        </button>
+      </div>
+
+      <div id="settings-panel" class="hidden space-y-3 pt-2 border-t border-slate-100">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">20L Water Can Rate (₹)</label>
+          <input id="water-rate-input" type="number" min="0" step="1" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div id="variant-settings-list" class="space-y-2"></div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <p class="text-xs font-medium text-slate-600 mb-2">Add Milk Packet Variant</p>
+          <div class="flex gap-2 items-center">
+            <input id="new-variant-color" type="color" value="#10b981" class="w-9 h-9 rounded-lg border border-slate-200 cursor-pointer p-0.5" />
+            <input id="new-variant-name" type="text" placeholder="e.g., Green (Cow)" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="new-variant-price" type="number" min="0" step="0.5" placeholder="₹" class="w-20 rounded-xl border border-slate-200 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button id="add-variant-btn" type="button" class="px-3 py-2 bg-slate-900 text-white rounded-xl text-sm font-medium active:bg-slate-700">
+              Add
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export / Import Backup -->
+      <div class="pt-3 border-t border-slate-100">
+        <p class="text-xs text-slate-500 mb-2">Data is saved locally on this device (<code class="text-[11px] bg-slate-100 px-1 py-0.5 rounded">milk_water_tracker_v1</code>). Back it up anytime:</p>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            id="export-btn"
+            class="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold shadow-sm active:bg-blue-700"
+          >
+            Export Backup
+          </button>
+          <button
+            type="button"
+            id="import-btn"
+            class="flex-1 px-4 py-2.5 bg-slate-100 text-slate-800 border border-slate-200 rounded-xl text-sm font-semibold active:bg-slate-200"
+          >
+            Import Backup
+          </button>
+          <input
+            type="file"
+            id="import-file"
+            accept="application/json,.json"
+            class="hidden"
+          />
+        </div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    let deferredPrompt;
-    const installBtn = document.getElementById('installBtn');
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      installBtn.style.display = 'inline-block';
-    });
-
-    installBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        installBtn.style.display = 'none';
-      }
-      deferredPrompt = null;
-    });
-
     const STORAGE_KEY = 'milk_water_tracker_v1';
 
-    const defaultState = {
+    const DEFAULT_STATE = {
       milkVariants: [
-        { id: 'blue', name: 'Blue (Toned)', color: '#2563eb', price: 27 },
-        { id: 'green', name: 'Green (Standard)', color: '#16a34a', price: 30 },
-        { id: 'orange', name: 'Orange (Full Cream)', color: '#ea580c', price: 34 }
+        { id: 'blue', name: 'Blue (Toned)', color: '#2563eb', price: 22 },
+        { id: 'orange', name: 'Orange (Full Cream)', color: '#ea580c', price: 30 },
+        { id: 'green', name: 'Green (Standard)', color: '#16a34a', price: 25 }
       ],
-      waterPrice: 90,
+      waterRate: 40,
       entries: {}
     };
 
-    let state = loadState();
-    let currentMilkDraft = {};
-    let currentWaterDraft = 0;
+    function getLocalDateStr(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(defaultState));
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return structuredClone(DEFAULT_STATE);
+        return {
+          milkVariants: Array.isArray(parsed.milkVariants) ? parsed.milkVariants : structuredClone(DEFAULT_STATE.milkVariants),
+          waterRate: typeof parsed.waterRate === 'number' && !Number.isNaN(parsed.waterRate) ? parsed.waterRate : DEFAULT_STATE.waterRate,
+          entries: parsed.entries && typeof parsed.entries === 'object' && !Array.isArray(parsed.entries) ? parsed.entries : {}
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
     }
 
-    function persistState() {
+    let state = loadState();
+    let selectedDate = getLocalDateStr();
+    let activeMonth = selectedDate.slice(0, 7); // YYYY-MM
+
+    function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2000);
+    function getEntry(dateStr) {
+      if (!state.entries[dateStr]) {
+        return { milk: {}, water: 0 };
+      }
+      return {
+        milk: state.entries[dateStr].milk || {},
+        water: Number(state.entries[dateStr].water) || 0
+      };
     }
 
-    function init() {
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const dd = String(today.getDate()).padStart(2, '0');
-
-      const dateInput = document.getElementById('entryDate');
-      dateInput.value = `${yyyy}-${mm}-${dd}`;
-      dateInput.addEventListener('change', loadDateIntoDraft);
-
-      document.getElementById('billMonth').value = `${yyyy}-${mm}`;
-
-      loadDateIntoDraft();
-      renderPricesTab();
-      renderMonthlyBill();
+    function updateMilkCount(dateStr, variantId, delta) {
+      const entry = getEntry(dateStr);
+      const next = Math.max(0, (Number(entry.milk[variantId]) || 0) + delta);
+      if (next === 0) {
+        delete entry.milk[variantId];
+      } else {
+        entry.milk[variantId] = next;
+      }
+      if (Object.keys(entry.milk).length === 0 && entry.water === 0) {
+        delete state.entries[dateStr];
+      } else {
+        state.entries[dateStr] = entry;
+      }
+      saveState();
+      render();
     }
 
-    function switchTab(tabName, btnEl) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(`tab-${tabName}`).classList.add('active');
-      btnEl.classList.add('active');
-
-      if (tabName === 'daily') renderDailyCounters();
-      else if (tabName === 'bill') renderMonthlyBill();
-      else if (tabName === 'prices') renderPricesTab();
+    function updateWaterCount(dateStr, delta) {
+      const entry = getEntry(dateStr);
+      const next = Math.max(0, entry.water + delta);
+      entry.water = next;
+      if (Object.keys(entry.milk).length === 0 && entry.water === 0) {
+        delete state.entries[dateStr];
+      } else {
+        state.entries[dateStr] = entry;
+      }
+      saveState();
+      render();
     }
 
-    function loadDateIntoDraft() {
-      const dateStr = document.getElementById('entryDate').value;
-      const existing = state.entries[dateStr];
-      currentMilkDraft = {};
-      state.milkVariants.forEach(v => {
-        currentMilkDraft[v.id] = existing && existing.milk && existing.milk[v.id] ? existing.milk[v.id] : 0;
-      });
-      currentWaterDraft = existing && existing.water ? existing.water : 0;
-      renderDailyCounters();
+    function formatMonthLabel(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
     }
 
-    function renderDailyCounters() {
-      const container = document.getElementById('milkCountersList');
-      container.innerHTML = '';
-      let milkTotal = 0;
+    function shiftMonth(ym, delta) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
 
-      state.milkVariants.forEach(variant => {
-        const qty = currentMilkDraft[variant.id] || 0;
-        milkTotal += qty * variant.price;
+    function shiftDay(dateStr, delta) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const next = new Date(y, m - 1, d + delta);
+      return getLocalDateStr(next);
+    }
+
+    function render() {
+      document.getElementById('header-month-label').textContent = formatMonthLabel(activeMonth);
+      document.getElementById('selected-date').value = selectedDate;
+      document.getElementById('water-rate-label').textContent = state.waterRate;
+      document.getElementById('water-rate-input').value = state.waterRate;
+
+      const entry = getEntry(selectedDate);
+
+      // Render Milk Variants for Selected Day
+      const milkList = document.getElementById('milk-list');
+      milkList.innerHTML = '';
+      let dayMilkCost = 0;
+
+      state.milkVariants.forEach((variant) => {
+        const count = Number(entry.milk[variant.id]) || 0;
+        dayMilkCost += count * variant.price;
 
         const row = document.createElement('div');
-        row.className = 'item-row';
+        row.className = 'flex items-center justify-between bg-slate-50 border border-slate-100 rounded-xl p-3';
         row.innerHTML = `
-          <div class="item-info">
-            <span class="color-dot" style="background: ${variant.color};"></span>
+          <div class="flex items-center gap-3">
+            <span class="w-4 h-4 rounded-full shrink-0 border border-black/10" style="background-color:${variant.color}"></span>
             <div>
-              <div class="item-name">${variant.name}</div>
-              <div class="item-price-sub">₹${variant.price} / pkt</div>
+              <p class="font-semibold text-sm text-slate-900">${variant.name}</p>
+              <p class="text-xs text-slate-500">₹${variant.price} / ½L packet</p>
             </div>
           </div>
-          <div class="stepper">
-            <button type="button" onclick="adjustMilk('${variant.id}', -1)">−</button>
-            <span>${qty}</span>
-            <button type="button" onclick="adjustMilk('${variant.id}', 1)">+</button>
+          <div class="flex items-center gap-3">
+            <button type="button" data-action="dec" data-id="${variant.id}" class="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-lg shadow-sm active:scale-95">-</button>
+            <span class="w-6 text-center font-bold text-base text-slate-900">${count}</span>
+            <button type="button" data-action="inc" data-id="${variant.id}" class="w-9 h-9 rounded-full text-white font-bold text-lg shadow-sm active:scale-95" style="background-color:${variant.color}">+</button>
           </div>
         `;
-        container.appendChild(row);
+        milkList.appendChild(row);
       });
 
-      document.getElementById('dailyMilkSubtotal').textContent = `₹${milkTotal}`;
-      document.getElementById('waterUnitRateLabel').textContent = `₹${state.waterPrice} / bottle`;
-      document.getElementById('waterCountDisplay').textContent = currentWaterDraft;
-      document.getElementById('dailyWaterSubtotal').textContent = `₹${currentWaterDraft * state.waterPrice}`;
-    }
+      document.getElementById('day-milk-total').textContent = `₹${dayMilkCost} today`;
+      document.getElementById('water-count').textContent = entry.water;
+      document.getElementById('day-water-total').textContent = `₹${entry.water * state.waterRate} today`;
 
-    function adjustMilk(id, delta) {
-      const next = (currentMilkDraft[id] || 0) + delta;
-      currentMilkDraft[id] = Math.max(0, next);
-      renderDailyCounters();
-    }
+      // Monthly Totals & Log
+      let milkBill = 0;
+      let milkPackets = 0;
+      let waterCans = 0;
 
-    function adjustWater(delta) {
-      currentWaterDraft = Math.max(0, currentWaterDraft + delta);
-      renderDailyCounters();
-    }
+      const monthDates = Object.keys(state.entries)
+        .filter((d) => d.startsWith(activeMonth))
+        .sort((a, b) => b.localeCompare(a));
 
-    function saveDailyEntry() {
-      const dateStr = document.getElementById('entryDate').value;
-      if (!dateStr) return;
-      state.entries[dateStr] = {
-        milk: { ...currentMilkDraft },
-        water: currentWaterDraft
-      };
-      persistState();
-      showToast(`Saved entry for ${dateStr}`);
-    }
+      const logEl = document.getElementById('monthly-log');
+      logEl.innerHTML = '';
 
-    function renderMonthlyBill() {
-      const monthPrefix = document.getElementById('billMonth').value;
-      const variantCounts = {};
-      state.milkVariants.forEach(v => variantCounts[v.id] = 0);
-      let waterCount = 0;
+      if (monthDates.length === 0) {
+        logEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No deliveries logged for ${formatMonthLabel(activeMonth)} yet.</p>`;
+      } else {
+        monthDates.forEach((d) => {
+          const e = getEntry(d);
+          let dayCost = 0;
+          const parts = [];
 
-      const matchingDates = Object.keys(state.entries)
-        .filter(d => d.startsWith(monthPrefix))
-        .sort();
+          state.milkVariants.forEach((v) => {
+            const c = Number(e.milk[v.id]) || 0;
+            if (c > 0) {
+              milkPackets += c;
+              const cost = c * v.price;
+              milkBill += cost;
+              dayCost += cost;
+              parts.push(`<span class="inline-flex items-center gap-1 text-xs bg-slate-100 px-2 py-0.5 rounded-full"><span class="w-2 h-2 rounded-full" style="background:${v.color}"></span>${c} ${v.name.split(' ')[0]}</span>`);
+            }
+          });
 
-      const logBody = document.getElementById('dailyLogBody');
-      logBody.innerHTML = '';
-
-      matchingDates.forEach(dateStr => {
-        const entry = state.entries[dateStr];
-        let dayMilkSummary = [];
-        let dayCost = 0;
-
-        state.milkVariants.forEach(v => {
-          const q = (entry.milk && entry.milk[v.id]) || 0;
-          if (q > 0) {
-            variantCounts[v.id] += q;
-            dayCost += q * v.price;
-            dayMilkSummary.push(`${v.name.split(' ')[0]}: ${q}`);
+          if (e.water > 0) {
+            waterCans += e.water;
+            dayCost += e.water * state.waterRate;
+            parts.push(`<span class="inline-flex items-center text-xs bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">${e.water} Water</span>`);
           }
-        });
 
-        const wq = entry.water || 0;
-        if (wq > 0) {
-          waterCount += wq;
-          dayCost += wq * state.waterPrice;
-        }
-
-        if (dayCost > 0) {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td>${dateStr.slice(5)}</td>
-            <td>${dayMilkSummary.length ? dayMilkSummary.join(', ') : '-'}</td>
-            <td class="num">${wq || '-'}</td>
-            <td class="num"><strong>₹${dayCost}</strong></td>
+          const prettyDate = new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = `w-full text-left flex items-center justify-between p-2.5 rounded-xl border transition ${d === selectedDate ? 'border-blue-400 bg-blue-50/60' : 'border-slate-100 bg-slate-50/70 hover:bg-slate-100'}`;
+          item.innerHTML = `
+            <div>
+              <p class="text-xs font-semibold text-slate-800">${prettyDate}</p>
+              <div class="flex flex-wrap gap-1 mt-1">${parts.join('')}</div>
+            </div>
+            <span class="text-sm font-bold text-slate-900">₹${dayCost}</span>
           `;
-          logBody.appendChild(tr);
-        }
-      });
-
-      if (!logBody.innerHTML) {
-        logBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color: var(--muted); padding: 16px;">No deliveries recorded for this month.</td></tr>`;
+          item.addEventListener('click', () => {
+            selectedDate = d;
+            activeMonth = d.slice(0, 7);
+            render();
+          });
+          logEl.appendChild(item);
+        });
       }
 
-      const breakdownBody = document.getElementById('billBreakdownBody');
-      breakdownBody.innerHTML = '';
-      let totalMilkBill = 0;
+      const waterBill = waterCans * state.waterRate;
+      document.getElementById('milk-bill-subtotal').textContent = `₹${milkBill}`;
+      document.getElementById('milk-total-liters').textContent = (milkPackets * 0.5).toFixed(1);
+      document.getElementById('water-bill-subtotal').textContent = `₹${waterBill}`;
+      document.getElementById('water-total-cans').textContent = waterCans;
+      document.getElementById('total-bill').textContent = `₹${milkBill + waterBill}`;
 
-      state.milkVariants.forEach(v => {
-        const qty = variantCounts[v.id];
-        const sub = qty * v.price;
-        totalMilkBill += sub;
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><span class="color-dot" style="background:${v.color}; display:inline-block; width:9px; height:9px; margin-right:6px;"></span>${v.name}</td>
-          <td class="num">${qty}</td>
-          <td class="num">₹${v.price}</td>
-          <td class="num"><strong>₹${sub}</strong></td>
-        `;
-        breakdownBody.appendChild(tr);
-      });
-
-      const totalWaterBill = waterCount * state.waterPrice;
-      const waterTr = document.createElement('tr');
-      waterTr.innerHTML = `
-        <td><span class="color-dot" style="background:var(--water-clr); display:inline-block; width:9px; height:9px; margin-right:6px;"></span>20L Water Bottle</td>
-        <td class="num">${waterCount}</td>
-        <td class="num">₹${state.waterPrice}</td>
-        <td class="num"><strong>₹${totalWaterBill}</strong></td>
-      `;
-      breakdownBody.appendChild(waterTr);
-
-      document.getElementById('billMilkTotal').textContent = `₹${totalMilkBill}`;
-      document.getElementById('billWaterTotal').textContent = `₹${totalWaterBill}`;
-      document.getElementById('billGrandTotal').textContent = `₹${totalMilkBill + totalWaterBill}`;
-    }
-
-    function copyBillSummary() {
-      const month = document.getElementById('billMonth').value;
-      const milk = document.getElementById('billMilkTotal').textContent;
-      const water = document.getElementById('billWaterTotal').textContent;
-      const grand = document.getElementById('billGrandTotal').textContent;
-      const text = `Milk & Water Bill (${month})
-Milk Total: ${milk}
-Water Total: ${water}
-Grand Total: ${grand}`;
-      navigator.clipboard.writeText(text).then(() => showToast('Bill summary copied!'));
-    }
-
-    function renderPricesTab() {
-      const list = document.getElementById('milkPriceList');
-      list.innerHTML = '';
-
-      state.milkVariants.forEach((v, idx) => {
+      // Variant Settings List
+      const settingsList = document.getElementById('variant-settings-list');
+      settingsList.innerHTML = '';
+      state.milkVariants.forEach((v) => {
         const row = document.createElement('div');
-        row.className = 'item-row';
+        row.className = 'flex items-center gap-2';
         row.innerHTML = `
-          <div class="item-info">
-            <span class="color-dot" style="background: ${v.color};"></span>
-            <div class="item-name">${v.name}</div>
-          </div>
-          <div class="price-input-wrap">
-            <span>₹</span>
-            <input type="number" value="${v.price}" min="0" step="0.5" onchange="updateMilkPrice('${v.id}', this.value)" />
-            ${state.milkVariants.length > 1 ? `<button class="btn-danger" onclick="deleteMilkVariant(${idx})">✕</button>` : ''}
-          </div>
+          <span class="w-4 h-4 rounded-full shrink-0 border border-black/10" style="background:${v.color}"></span>
+          <span class="flex-1 text-sm text-slate-700 truncate">${v.name}</span>
+          <input type="number" min="0" step="0.5" value="${v.price}" data-price-id="${v.id}" class="w-20 rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="button" data-delete-id="${v.id}" class="px-2 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded-lg">Delete</button>
         `;
-        list.appendChild(row);
+        settingsList.appendChild(row);
       });
-
-      document.getElementById('waterPriceInput').value = state.waterPrice;
     }
 
-    function updateMilkPrice(id, val) {
-      const price = parseFloat(val);
-      if (isNaN(price) || price < 0) return;
-      const variant = state.milkVariants.find(v => v.id === id);
-      if (variant) {
-        variant.price = price;
-        persistState();
-        showToast('Milk price updated');
+    // Event Listeners
+    document.getElementById('milk-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const delta = btn.dataset.action === 'inc' ? 1 : -1;
+      updateMilkCount(selectedDate, id, delta);
+    });
+
+    document.getElementById('water-inc-btn').addEventListener('click', () => updateWaterCount(selectedDate, 1));
+    document.getElementById('water-dec-btn').addEventListener('click', () => updateWaterCount(selectedDate, -1));
+
+    document.getElementById('selected-date').addEventListener('change', (e) => {
+      if (!e.target.value) return;
+      selectedDate = e.target.value;
+      activeMonth = selectedDate.slice(0, 7);
+      render();
+    });
+
+    document.getElementById('prev-day-btn').addEventListener('click', () => {
+      selectedDate = shiftDay(selectedDate, -1);
+      activeMonth = selectedDate.slice(0, 7);
+      render();
+    });
+    document.getElementById('next-day-btn').addEventListener('click', () => {
+      selectedDate = shiftDay(selectedDate, 1);
+      activeMonth = selectedDate.slice(0, 7);
+      render();
+    });
+
+    document.getElementById('prev-month-btn').addEventListener('click', () => {
+      activeMonth = shiftMonth(activeMonth, -1);
+      render();
+    });
+    document.getElementById('next-month-btn').addEventListener('click', () => {
+      activeMonth = shiftMonth(activeMonth, 1);
+      render();
+    });
+    document.getElementById('today-btn').addEventListener('click', () => {
+      selectedDate = getLocalDateStr();
+      activeMonth = selectedDate.slice(0, 7);
+      render();
+    });
+
+    document.getElementById('toggle-settings-btn').addEventListener('click', (e) => {
+      const panel = document.getElementById('settings-panel');
+      const hidden = panel.classList.toggle('hidden');
+      e.target.textContent = hidden ? 'Edit Prices' : 'Done';
+    });
+
+    document.getElementById('water-rate-input').addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      if (!Number.isNaN(val) && val >= 0) {
+        state.waterRate = val;
+        saveState();
+        render();
       }
-    }
+    });
 
-    function updateWaterPrice(val) {
-      const price = parseFloat(val);
-      if (isNaN(price) || price < 0) return;
-      state.waterPrice = price;
-      persistState();
-      showToast('Water bottle price updated');
-    }
+    document.getElementById('variant-settings-list').addEventListener('input', (e) => {
+      const id = e.target.dataset.priceId;
+      if (!id) return;
+      const val = Number(e.target.value);
+      const v = state.milkVariants.find((item) => item.id === id);
+      if (v && !Number.isNaN(val) && val >= 0) {
+        v.price = val;
+        saveState();
+        render();
+      }
+    });
 
-    function addMilkVariant() {
-      const nameInput = document.getElementById('newMilkName');
-      const priceInput = document.getElementById('newMilkPrice');
-      const colorInput = document.getElementById('newMilkColor');
-
-      const name = nameInput.value.trim();
-      const price = parseFloat(priceInput.value);
-      const color = colorInput.value;
-
-      if (!name || isNaN(price) || price < 0) {
-        showToast('Enter packet name & valid price');
+    document.getElementById('variant-settings-list').addEventListener('click', (e) => {
+      const id = e.target.dataset.deleteId;
+      if (!id) return;
+      if (state.milkVariants.length <= 1) {
+        alert('Keep at least one milk variant.');
         return;
       }
+      if (!confirm('Remove this milk packet variant?')) return;
+      state.milkVariants = state.milkVariants.filter((item) => item.id !== id);
+      saveState();
+      render();
+    });
 
-      const id = 'pkt_' + Date.now();
+    document.getElementById('add-variant-btn').addEventListener('click', () => {
+      const name = document.getElementById('new-variant-name').value.trim();
+      const price = Number(document.getElementById('new-variant-price').value);
+      const color = document.getElementById('new-variant-color').value;
+      if (!name || Number.isNaN(price) || price < 0) {
+        alert('Enter a valid name and price.');
+        return;
+      }
+      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString(36).slice(-3);
       state.milkVariants.push({ id, name, color, price });
-      currentMilkDraft[id] = 0;
-      persistState();
+      document.getElementById('new-variant-name').value = '';
+      document.getElementById('new-variant-price').value = '';
+      saveState();
+      render();
+    });
 
-      nameInput.value = '';
-      priceInput.value = '';
-      renderPricesTab();
-      showToast('Added new milk packet');
+    // EXPORT BACKUP
+    document.getElementById('export-btn').addEventListener('click', () => {
+      const rawData = localStorage.getItem(STORAGE_KEY) || JSON.stringify(state);
+      try {
+        const parsed = JSON.parse(rawData);
+        const formattedJson = JSON.stringify(parsed, null, 2);
+        const blob = new Blob([formattedJson], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const today = getLocalDateStr();
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `milk-water-backup-${today}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      } catch {
+        alert('Could not export backup.');
+      }
+    });
+
+    // IMPORT BACKUP
+    const importFileInput = document.getElementById('import-file');
+    document.getElementById('import-btn').addEventListener('click', () => {
+      importFileInput.value = '';
+      importFileInput.click();
+    });
+
+    function isValidTrackerBackup(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+      if (!data.entries || typeof data.entries !== 'object' || Array.isArray(data.entries)) return false;
+      const values = Object.values(data);
+      const hasVariants = values.some((v) => Array.isArray(v));
+      const hasWaterRate = values.some((v) => typeof v === 'number' && !Number.isNaN(v));
+      return hasVariants && hasWaterRate;
     }
 
-    function deleteMilkVariant(idx) {
-      state.milkVariants.splice(idx, 1);
-      persistState();
-      renderPricesTab();
-      showToast('Packet removed');
+    importFileInput.addEventListener('change', (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const importedData = JSON.parse(String(e.target?.result || ''));
+          if (!isValidTrackerBackup(importedData)) {
+            alert('Invalid backup file: expected milk variants, a numeric water rate, and an entries object.');
+            return;
+          }
+          const confirmed = confirm('Importing will overwrite your current milk variants, water rate, and delivery entries on this device. Continue?');
+          if (!confirmed) return;
+
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(importedData));
+          alert('Backup restored successfully!');
+          location.reload();
+        } catch {
+          alert('Could not import file: please select a valid JSON backup.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Register Service Worker for offline PWA support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
 
-    init();
+    render();
   </script>
 </body>
 </html>
